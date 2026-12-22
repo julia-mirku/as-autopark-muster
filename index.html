@@ -558,11 +558,11 @@ var TG=["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag
 function hm(m){return ("0"+Math.floor(m/60)).slice(-2)+"."+("0"+m%60).slice(-2)}
 function jetzt(){var d=new Date(new Date().toLocaleString("en-US",{timeZone:"Europe/Zurich"}));return [d.getDay(),d.getHours()*60+d.getMinutes()]}
 /* 9 Feiertage im Kanton Zürich (zh.ch): Neujahr, Karfreitag, Ostermontag, 1. Mai, Auffahrt, Pfingstmontag, 1. August, Weihnachten, Stephanstag */
-function feier(x){var y=x.getFullYear(),t=x.getMonth()+1+"."+x.getDate();if(["1.1","5.1","8.1","12.25","12.26"].indexOf(t)>=0)return true;
+function feier(x){var y=x.getFullYear(),t=x.getMonth()+1+"."+x.getDate();if(["5.1","8.1"].indexOf(t)>=0)return true;
 var a=y%19,b=Math.floor(y/100),c=y%100,g=Math.floor((8*b+13)/25),h=(19*a+b-Math.floor(b/4)-g+15)%30,l=(32+2*(b%4)+2*Math.floor(c/4)-h-c%4)%7,m=Math.floor((a+11*h+22*l)/451),q=h+l-7*m+114,o=new Date(y,Math.floor(q/31)-1,q%31+1);
 return [-2,1,39,50].some(function(k){var e=new Date(o);e.setDate(e.getDate()+k);return e.getMonth()+1+"."+e.getDate()===t})}
 /* 2.1. (Berchtoldstag, im Kanton Zuerich kein gesetzlicher Feiertag): ohne Angabe des Betriebs Zeiten auf Anfrage. 24. und 31.12. normale Zeiten (Julia 19.12.) */
-function anf(x){var t=x.getMonth()+1+"."+x.getDate();return t==="1.2"}
+function anf(x){var t=x.getMonth()+1+"."+x.getDate();return ["12.25","12.26","1.1","1.2"].indexOf(t)>=0}
 function plus(k){var x=new Date(new Date().toLocaleString("en-US",{timeZone:"Europe/Zurich"}));x.setHours(12,0,0,0);x.setDate(x.getDate()+k);return x}
 function zeit(k){var x=plus(k);return feier(x)?[]:Z[x.getDay()]}
 function status(){var n=jetzt(),d=n[0],m=n[1],t,o=false;if(anf(plus(0))){if(zeit(0).length&&m<zeit(0).slice(-1)[0][1])t="Heute Zeiten auf Anfrage"}else zeit(0).some(function(x){if(m>=x[0]&&m<x[1]){o=true;t="Geöffnet bis "+hm(x[1]);return true}if(m<x[0]){t="Geschlossen, öffnet um "+hm(x[0]);return true}});if(!t){var k=1;while(!zeit(k).length)k++;t="Geschlossen, "+(k===1?"morgen":TG[(d+k)%7])+(anf(plus(k))?" Zeiten auf Anfrage":" ab "+hm(Z[(d+k)%7][0][0]))}$$(".stat").forEach(function(e){e.classList.toggle("offen",o);$(".stx",e).textContent=t})}
